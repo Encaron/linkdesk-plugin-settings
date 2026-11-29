@@ -11,6 +11,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import i18n from "i18next";
+import { useHostLanguage } from "@linkdesk/ui";
 import { compareKeybindingRows } from "./keybindingRowSort";
 import {
   buildRows,
@@ -109,28 +110,14 @@ export function useKeybindingRows(
     loadData();
     const unsub1 = linkdesk.configuration?.onPluginLifecycleChange?.(() => setVersion((v) => v + 1));
     const unsub2 = linkdesk.keybindings?.onChange?.(() => setVersion((v) => v + 1));
-    // 🔴 #16 语言切换重拉（归一化第二腿，先例＝插件市场 `8bd10d012`「注册面保留原文，语言切换即时生效」）：
-    //    分节标题来自 getCommands() DTO —— 宿主在**查询那一刻**解析成当前语言（显示文本宿主边界解析）；
-    //    语言一变，旧 state 里的已解析串就冻住了 ⇒ 必须重取。这里订阅配置变更（含 app.language）与
-    //    i18n languageChanged 双通道，任一到即 version+1 → loadData 重拉。
-    // 120ms 去抖（对齐 useUserOverridesIpc 同款）：等壳侧 i18n 也切完再重取，避免抢跑拿到旧语言
-    let langTimer: ReturnType<typeof setTimeout> | null = null;
-    const bumpLang = () => {
-      if (langTimer) clearTimeout(langTimer);
-      langTimer = setTimeout(() => setVersion((v) => v + 1), 120);
-    };
-    const unsub3 = linkdesk.configuration?.onDidChangeConfiguration?.((key: string) => {
-      if (key === "app.language" || key.startsWith("app.language")) bumpLang();
-    });
-    i18n.on("languageChanged", bumpLang);
-    return () => {
-      unsub1?.(); unsub2?.(); unsub3?.();
-      i18n.off("languageChanged", bumpLang);
-      if (langTimer) clearTimeout(langTimer);
-    };
+    return () => { unsub1?.(); unsub2?.(); };
   }, [loadData]);
 
-  useEffect(() => { loadData(); }, [version, loadData]);
+  // 🔴 #16 语言切换重拉（归一化第三条腿）：宿主已解析文本（getCommands 的 title/category）在查询那刻定语言，
+  //    放进 state 后语言一变就冻住 ⇒ 必须重取。**唯一实现 = 共享 hook `useHostLanguage`**（@linkdesk/ui）——
+  //    ⛔ 不许再在消费方手写订阅（这个病已复发两次：市场 8bd10d012、设置页快捷键页）。
+  const langVersion = useHostLanguage();
+  useEffect(() => { loadData(); }, [version, langVersion, loadData]);
 
   useEffect(() => {
     if (initialQuery) setSearch(initialQuery);

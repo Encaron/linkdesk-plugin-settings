@@ -16,10 +16,10 @@
   },
   "dependencies": {
     "@linkdesk/contracts": "^0.1.62",
-    "@linkdesk/ui": "^0.2.76"
+    "@linkdesk/ui": "^0.2.80"
   },
   "devDependencies": {
-    "@linkdesk/plugin-sdk": "^0.1.126",
+    "@linkdesk/plugin-sdk": "^0.1.127",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^18.3.12",
     "jsdom": "^29.1.1",
