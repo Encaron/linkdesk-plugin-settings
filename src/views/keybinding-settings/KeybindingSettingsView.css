@@ -72,7 +72,7 @@
 .settings-keybindings-chip-count {
   font: 600 var(--font-size-xs) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--error);
   color: var(--error);
   background: color-mix(in srgb, var(--error) 14%, transparent);
@@ -123,7 +123,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .settings-keybindings-sort:hover { background: var(--hover-overlay); color: var(--text-primary); }
@@ -151,7 +151,7 @@
   font: 500 var(--font-size-xs) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 8px;
 }
 
@@ -179,7 +179,7 @@
   font-size: var(--font-size-xs);
   line-height: 1;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   flex: none;
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -196,7 +196,7 @@
   font-size: var(--font-size-xs);
   line-height: 1;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   flex: none;
 }
 .settings-keybindings-badge.param { color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--border)); }
@@ -210,7 +210,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   padding: 1px 8px;
   color: var(--text-primary);
   white-space: nowrap;
@@ -251,7 +251,7 @@
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
   padding: 1px 8px;
   cursor: pointer;
@@ -374,7 +374,7 @@
     flex: none;
     border-left: 0;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 4px 12px;
     gap: 8px;
   }
