@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-11-29T16:20:15.103Z",
+  "updatedAt": "2026-11-29T16:41:37.218Z",
   "plugins": [
     {
       "id": "settings",
@@ -14,7 +14,7 @@
       "iconSource": "url",
       "marketIcon": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/resources/icon.svg",
       "marketIconSource": "url",
-      "minAppVersion": "0.2.67",
+      "minAppVersion": "0.2.68",
       "category": "productivity",
       "readmeUrl": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/README.md",
       "readmeLocales": {
@@ -22,15 +22,15 @@
         "en": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/docs/readme/en.md"
       },
       "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.59/settings.linkdesk-plugin",
-      "size": 43658,
-      "publishedAt": "2026-11-29T16:20:15.103Z",
+      "size": 43657,
+      "publishedAt": "2026-11-29T16:41:37.218Z",
       "versions": [
         {
           "version": "1.0.59",
           "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.59/settings.linkdesk-plugin",
-          "publishedAt": "2026-11-29T16:20:15.103Z",
+          "publishedAt": "2026-11-29T16:41:37.218Z",
           "changelog": "- 命令分组声明补齐（照归一台账 v2）：10 条命令逐条补 `category` 二级分组（快捷键 7 · 默认打开方式 3）；组名英译住 `i18n/en.json`（宿主解析纪律）。\n- `minAppVersion` 0.2.63 → 0.2.67（零兼容口径，随最新壳版）。",
-          "sha256": "fa158733c2c21dcb4044c2def35e84a9703fd7fcf0ade9bf2efa0f91373e955f"
+          "sha256": "36c6e03d9b8711fbef9b2ad3bda1eb67212082d6a975e76a8a190e7ccfbd4991"
         },
         {
           "version": "1.0.58",
