@@ -1,30 +1,37 @@
 {
   "version": "1",
-  "updatedAt": "2026-11-29T16:41:37.218Z",
+  "updatedAt": "2026-11-29T17:10:47.801Z",
   "plugins": [
     {
       "id": "settings",
       "name": "设置",
-      "version": "1.0.59",
+      "version": "1.0.60",
       "description": "软件设置——主题、语言、插件管理",
       "author": {
         "name": "Encaron"
       },
-      "icon": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/resources/icon-bar.svg",
+      "icon": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.60/resources/icon-bar.svg",
       "iconSource": "url",
-      "marketIcon": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/resources/icon.svg",
+      "marketIcon": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.60/resources/icon.svg",
       "marketIconSource": "url",
       "minAppVersion": "0.2.68",
       "category": "productivity",
-      "readmeUrl": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/README.md",
+      "readmeUrl": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.60/README.md",
       "readmeLocales": {
-        "zh": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/README.md",
-        "en": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.59/docs/readme/en.md"
+        "zh": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.60/README.md",
+        "en": "https://raw.githubusercontent.com/Encaron/linkdesk-plugin-settings/v1.0.60/docs/readme/en.md"
       },
-      "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.59/settings.linkdesk-plugin",
-      "size": 43657,
-      "publishedAt": "2026-11-29T16:41:37.218Z",
+      "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.60/settings.linkdesk-plugin",
+      "size": 49252,
+      "publishedAt": "2026-11-29T17:10:47.801Z",
       "versions": [
+        {
+          "version": "1.0.60",
+          "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.60/settings.linkdesk-plugin",
+          "publishedAt": "2026-11-29T17:10:47.801Z",
+          "changelog": "- 🔜 **键盘快捷键页重写（快捷键页改版·T1）**：一级归属侧栏＋主区二级分节（普通设置同款）；语义表格＋行获焦 Enter 编辑（a11y）；**键位来源四态**（未绑定/壳默认键/插件默认键/用户改绑——拆开旧「来源」一词的两义）；多绑定 chip 不折叠＋when-aware 冲突/同键多域双轨徽标；孤儿绑定段（卸载残留可清，确认框）；录制键反查；需参数/userOnly 折叠高级区；窄面板 @container 形态；i18n 键位来源等全补。\n- 消费壳 0.2.68 契约：getCommands 的 pluginId / hiddenInKeybindings（壳 6 条程序性命令不再进页）。",
+          "sha256": "4f35ec4d6ea4ab9466881a0a46f27f0028bfcaa31adef894563c07e3c7ad8121"
+        },
         {
           "version": "1.0.59",
           "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.59/settings.linkdesk-plugin",
@@ -57,7 +64,6 @@
           "version": "1.0.55",
           "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.55/settings.linkdesk-plugin",
           "publishedAt": "2026-11-24T22:00:08.211Z",
-          "changelog": "- AI 门外契约补齐：命令声明补 `risk`/`activation`/`returns`/`example`。",
           "sha256": "2f46671d08646bc51373011d6f7f9cb4995d5eb3e07e313e7ab838a535f7ffef"
         },
         {
