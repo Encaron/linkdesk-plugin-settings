@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@linkdesk/plugin-sdk/schemas/plugin.schema.json",
   "pluginId": "settings",
   "name": "设置",
-  "version": "1.0.61",
+  "version": "1.0.60",
   "category": "productivity",
   "minAppVersion": "0.2.68",
   "icon": "resources/icon-bar.svg",
