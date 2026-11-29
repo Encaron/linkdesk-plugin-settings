@@ -5,6 +5,7 @@
  */
 
 export type { BindingView, CommandDTO, KeyGroups, OrphanModel, RowModel } from "./keybindingRowModel";
+import type { SharedIconDefault } from "@linkdesk/ui";
 
 /** 编辑器/齿轮的行形状（按命令维度；key = 首键或 "—"）——旧消费方（useKeybindingEditor/useKeybindingGearMenu）沿用 */
 export interface KeybindingRow {
@@ -26,4 +27,6 @@ export interface KeybindingBinding {
 
 export interface KeybindingSettingsViewProps {
   initialQuery?: string;
+  /** 共享图标快照——PluginIcon 渲染身份图标（宿主 iconTheme:changed 广播，SettingsView 持有透传） */
+  sharedIcons?: Record<string, SharedIconDefault>;
 }

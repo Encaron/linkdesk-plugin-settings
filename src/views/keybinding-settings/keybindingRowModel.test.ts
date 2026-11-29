@@ -28,11 +28,12 @@ describe("buildRows", () => {
     const { rows } = buildRows(
       [CMD({ id: "app.openSettings", pluginId: "app" }), CMD({ id: "file-tree.newFile", pluginId: "file-tree" })],
       [],
+      new Set(["file-tree"]),
       { "file-tree": "文件树" },
       t,
     );
-    expect(rows[0].owner).toBe("app");
-    expect(rows[0].ownerLabel).toBe("«壳»");
+    expect(rows[0].owner).toBe("builtin");
+    expect(rows[0].ownerLabel).toBe("«内置命令»");
     expect(rows[1].ownerLabel).toBe("文件树");
   });
 
@@ -43,6 +44,7 @@ describe("buildRows", () => {
         { command: "editor.find", key: "Ctrl+F", source: "plugin" },
         { command: "editor.find", key: "Ctrl+K Ctrl+F", source: "user", when: "viewFocus == 'editor'" },
       ],
+      new Set(["editor"]),
       NO_NAMES,
       t,
     );
@@ -56,6 +58,7 @@ describe("buildRows", () => {
     const { rows } = buildRows(
       [CMD({ id: "quickpick.show", hiddenInKeybindings: true }), CMD({ id: "app.about" })],
       [],
+      new Set(),
       NO_NAMES,
       t,
     );
@@ -70,6 +73,7 @@ describe("buildRows", () => {
         { command: "legacy.a", key: "Ctrl+2", source: "user" },
         { command: "legacy.b", key: "Ctrl+3", source: "builtin" },
       ],
+      new Set(),
       NO_NAMES,
       t,
     );
@@ -82,7 +86,7 @@ describe("buildRows", () => {
 
   it("未绑定行 sourceLabel = 未绑定", () => {
     expect(sourceLabel(undefined, t, false)).toBe(t("未绑定"));
-    const { rows } = buildRows([CMD({ id: "a.b" })], [], NO_NAMES, t);
+    const { rows } = buildRows([CMD({ id: "a.b" })], [], new Set(), NO_NAMES, t);
     expect(rows[0].sourceLabel).toBe(t("未绑定"));
     expect(rows[0].hasParams).toBe(false);
   });
@@ -94,6 +98,7 @@ describe("buildRows", () => {
         CMD({ id: "m.gate", userOnly: true }),
       ],
       [],
+      new Set(),
       NO_NAMES,
       t,
     );
@@ -140,9 +145,11 @@ describe("chord 匹配", () => {
   });
 });
 
-describe("ownerLabel", () => {
-  it("缺省 owner = app（壳）", () => {
-    expect(ownerLabel(undefined, NO_NAMES, t)).toBe("«壳»");
-    expect(ownerLabel("unknown-plugin", NO_NAMES, t)).toBe("unknown-plugin");
+describe("ownerIdentity / ownerLabel", () => {
+  it("壳内属主归并：app/ai-bridge/未知 → builtin → 内置命令", () => {
+    expect(ownerLabel(undefined, new Set(), NO_NAMES, t)).toBe("«内置命令»");
+    expect(ownerLabel("ai-bridge", new Set(["editor"]), NO_NAMES, t)).toBe("«内置命令»");
+    expect(ownerLabel("unknown-plugin", new Set(), NO_NAMES, t)).toBe("«内置命令»"); // 非已装插件＝壳内属主 → 归并
+    expect(ownerLabel("file-tree", new Set(["file-tree"]), { "file-tree": "文件树" }, t)).toBe("文件树");
   });
 });

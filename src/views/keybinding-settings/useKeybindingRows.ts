@@ -30,6 +30,22 @@ import {
 export type { RowModel } from "./keybindingRowModel";
 import type { KeybindingBinding } from "./types";
 
+/** pluginManager.list() 子集中导航消费的字段（PluginListSubset 镜像） */
+interface ManifestSubset {
+  pluginId?: string;
+  name?: string;
+  icon?: unknown;
+  iconSource?: unknown;
+}
+
+/** 身份条目（含 PluginIcon 喂入——T1-R1 组件同源） */
+export interface KeybindingIdentity {
+  owner: string;
+  label: string;
+  count: number;
+  iconManifest?: { icon?: unknown; iconSource?: unknown };
+}
+
 function lk() {
   return window.linkdesk;
 }
@@ -46,7 +62,6 @@ export function useKeybindingRows(initialQuery?: string) {
   const [search, setSearch] = useState(initialQuery ?? "");
   const [owner, setOwner] = useState("全部");
   const [confOnly, setConfOnly] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordedChord, setRecordedChord] = useState("");
   const [sortCol, setSortCol] = useState<SortCol | null>(null);
@@ -57,6 +72,8 @@ export function useKeybindingRows(initialQuery?: string) {
   const [bindings, setBindings] = useState<KeybindingBinding[]>([]);
   const [conflicts, setConflicts] = useState<ConflictEntry[]>([]);
   const [ownerNames, setOwnerNames] = useState<OwnerNames>({});
+  const [installed, setInstalled] = useState<Set<string>>(new Set());
+  const [identityArt, setIdentityArt] = useState<Record<string, { icon?: unknown; iconSource?: unknown }>>({});
 
   const loadData = useCallback(async () => {
     const linkdesk = lk();
@@ -70,11 +87,18 @@ export function useKeybindingRows(initialQuery?: string) {
     setBindings((kbs ?? []) as KeybindingBinding[]);
     setConflicts((conflicts ?? []) as ConflictEntry[]);
     const names: OwnerNames = {};
-    for (const m of ((manifests ?? []) as Array<{ pluginId?: string; title?: string; name?: string }>)) {
+    const installedSet = new Set<string>();
+    const art: Record<string, { icon?: unknown; iconSource?: unknown }> = {};
+    for (const m of ((manifests ?? []) as ManifestSubset[])) {
       const pid = m.pluginId;
-      if (pid && !(pid in names)) names[pid] = m.title ?? m.name ?? pid;
+      if (!pid) continue;
+      installedSet.add(pid);
+      if (!(pid in names)) names[pid] = m.name ?? pid;
+      art[pid] = { icon: m.icon, iconSource: m.iconSource };
     }
     setOwnerNames(names);
+    setInstalled(installedSet);
+    setIdentityArt(art);
   }, []);
 
   // 监听插件生命周期 + 快捷键注册表变更——表格自动刷新（#59-B）
@@ -94,8 +118,8 @@ export function useKeybindingRows(initialQuery?: string) {
 
   // ── 纯模型（依赖变化才重算；冲突表一次算好，⛔ 每行重算——06 审计 P2）──
   const { rows: allRows, orphans } = useMemo(
-    () => buildRows(commands, bindings, ownerNames, (k) => i18n.t(k)),
-    [commands, bindings, ownerNames],
+    () => buildRows(commands, bindings, installed, ownerNames, (k) => i18n.t(k)),
+    [commands, bindings, installed, ownerNames],
   );
   const kg = useMemo(() => computeKeyGroups(bindings, conflicts), [bindings, conflicts]);
 
@@ -104,10 +128,15 @@ export function useKeybindingRows(initialQuery?: string) {
     for (const r of allRows) counts.set(r.owner, (counts.get(r.owner) ?? 0) + 1);
     const list: KeybindingIdentity[] = [{ owner: "全部", label: i18n.t("全部"), count: allRows.length }];
     for (const [pid, count] of counts) {
-      list.push({ owner: pid, label: ownerLabel(pid, ownerNames, (k) => i18n.t(k)), count });
+      list.push({
+        owner: pid,
+        label: ownerLabel(pid === "builtin" ? undefined : pid, installed, ownerNames, (k) => i18n.t(k)),
+        count,
+        iconManifest: identityArt[pid],
+      });
     }
     return list;
-  }, [allRows, ownerNames]);
+  }, [allRows, installed, ownerNames, identityArt]);
 
   // ── 过滤 + 排序 ──
   const visible = useMemo(() => {
@@ -122,7 +151,6 @@ export function useKeybindingRows(initialQuery?: string) {
     let list = allRows.filter((r) => {
       if (owner !== "全部" && r.owner !== owner) return false;
       if (confOnly && !r.keys.some((k) => kg.conflict.has(k.key))) return false;
-      if (!showAdvanced && (r.hasParams || r.userOnly)) return false; // D2：需参数 / userOnly 折叠进高级区
       if (recordedChord) return r.keys.some((k) => chordMatchesBinding(recordedChord, k.key));
       return matchText(r);
     });
@@ -140,7 +168,7 @@ export function useKeybindingRows(initialQuery?: string) {
       list = list.slice().sort(compareKeybindingRows);
     }
     return list;
-  }, [allRows, kg, owner, confOnly, showAdvanced, recordedChord, search, sortCol, sortDir]);
+  }, [allRows, kg, owner, confOnly, recordedChord, search, sortCol, sortDir]);
 
   const sections = useMemo(() => {
     if (owner === "全部" || sortCol) return null; // 全部＝平铺浮顶；排序态＝平铺
@@ -201,7 +229,6 @@ export function useKeybindingRows(initialQuery?: string) {
     orphans,
     kg,
     confOnly, setConfOnly,
-    showAdvanced, setShowAdvanced,
     recording, setRecording,
     recordedChord, clearRecordedChord, captureRecordedChord,
     sortCol, sortDir, toggleSort, clearSort,

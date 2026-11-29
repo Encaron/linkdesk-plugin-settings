@@ -35,9 +35,9 @@ export interface BindingView {
 export interface RowModel {
   command: string;
   title: string;
-  /** 归属 pluginId（壳 = "app"） */
+  /** 归属身份键（插件 = pluginId；壳内属主归并 = "builtin"——T1-R1） */
   owner: string;
-  /** 归属显示名（壳 → t("壳")；插件 → manifest displayName，缺省回退 pluginId） */
+  /** 归属显示名（builtin → t("内置命令")；插件 → manifest displayName，缺省回退 pluginId） */
   ownerLabel: string;
   /** 声明分组（未声明 = undefined → 归「未分组」节；缺口走补声明，⛔ 显示层不造兜底名） */
   category?: string;
@@ -86,11 +86,17 @@ export function sourceLabel(source: string | undefined, t: Translate, bound: boo
   return key ? t(key) : source;
 }
 
-/** 归属显示名——壳 = APP_PLUGIN_ID("app")；插件 = manifest displayName（喂入），缺省回退 pluginId */
-export function ownerLabel(pluginId: string | undefined, ownerNames: OwnerNames, t: Translate): string {
+/** 身份归并（T1-R1，#5 实机打回）：壳内属主（app／ai-bridge／一切非已装插件）→ 单一身份 "builtin" */
+export function ownerIdentity(pluginId: string | undefined, installed: Set<string>): string {
   const owner = pluginId ?? "app";
-  if (owner === "app") return t("壳");
-  return ownerNames[owner] ?? owner;
+  return installed.has(owner) ? owner : "builtin";
+}
+
+/** 归属显示名——builtin → t("内置命令")（称谓 2026-11-30 用户拍板）；插件 = manifest displayName（宿主解析），缺省回退 pluginId */
+export function ownerLabel(pluginId: string | undefined, installed: Set<string>, ownerNames: OwnerNames, t: Translate): string {
+  const identity = ownerIdentity(pluginId, installed);
+  if (identity === "builtin") return t("内置命令");
+  return ownerNames[identity] ?? identity;
 }
 
 /**
@@ -100,6 +106,7 @@ export function ownerLabel(pluginId: string | undefined, ownerNames: OwnerNames,
 export function buildRows(
   commands: CommandDTO[],
   bindings: BindingView[],
+  installed: Set<string>,
   ownerNames: OwnerNames,
   t: Translate,
 ): { rows: RowModel[]; orphans: OrphanModel[] } {
@@ -118,8 +125,8 @@ export function buildRows(
     rows.push({
       command: cmd.id,
       title: cmd.title ?? cmd.id,
-      owner: cmd.pluginId ?? "app",
-      ownerLabel: ownerLabel(cmd.pluginId, ownerNames, t),
+      owner: ownerIdentity(cmd.pluginId, installed),
+      ownerLabel: ownerLabel(cmd.pluginId, installed, ownerNames, t),
       category: cmd.category,
       keys,
       sourceLabel: sourceLabel(keys[0]?.source, t, keys.length > 0),

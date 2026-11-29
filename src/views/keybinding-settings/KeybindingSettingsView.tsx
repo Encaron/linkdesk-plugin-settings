@@ -16,7 +16,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ContextMenu } from "@linkdesk/ui";
+import { ContextMenu, InlineInput, PluginIcon, SelectBox, type SharedIconDefault } from "@linkdesk/ui";
 import InlineChordEditor from "./InlineChordEditor";
 import { useKeybindingEditor } from "./useKeybindingEditor";
 import { useKeybindingGearMenu } from "./useKeybindingGearMenu";
@@ -35,7 +35,7 @@ const SORT_COLUMNS: Array<{ col: SortCol; label: string }> = [
   { col: "when", label: "when 条件" },
 ];
 
-function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
+function KeybindingSettingsView({ initialQuery, sharedIcons }: KeybindingSettingsViewProps) {
   const { t } = useTranslation();
   const {
     search, setSearch,
@@ -43,7 +43,6 @@ function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
     identities,
     rows, orphans, kg,
     confOnly, setConfOnly,
-    showAdvanced, setShowAdvanced,
     recording, setRecording,
     recordedChord, clearRecordedChord, captureRecordedChord,
     sortCol, sortDir, toggleSort, clearSort,
@@ -137,7 +136,11 @@ function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
           <div className="settings-keybindings-cmd-title">
             <span className="settings-keybindings-owner">{row.ownerLabel}</span>
             <span className="settings-keybindings-title-text">{t(row.title)}</span>
-            {row.hasParams && <span className="settings-keybindings-badge param">{t("需参数")}</span>}
+            {row.hasParams && (
+              <span className="settings-keybindings-badge param" data-hint={t("带参数命令——按键触发不带实参，通常由界面或 AI 调用")}>
+                {t("需参数")}
+              </span>
+            )}
             {row.userOnly && <span className="settings-keybindings-badge internal" data-hint={t("userOnly——AI 正门不可调，仅用户可触发")}>{t("内部")}</span>}
             {multi && <span className="settings-keybindings-badge multi">{t("同键多域")}</span>}
             {row.keys.some((k) => k.source === "user") && (
@@ -179,12 +182,13 @@ function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
       <div className="settings-keybindings-toolbar">
         <div className="settings-keybindings-search">
           <span className="codicon codicon-search settings-keybindings-search-icon" />
-          <input
-            type="text"
-            aria-label={t("搜索快捷键")}
-            placeholder={t("搜索快捷键")}
+          <InlineInput
+            size="normal"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            onConfirm={setSearch}
+            onCancel={() => setSearch("")}
+            placeholder={t("搜索快捷键")}
           />
         </div>
         <button
@@ -197,26 +201,28 @@ function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
         </button>
         <button
           type="button"
-          className={`settings-keybindings-chip ${confOnly ? "on" : ""}`}
+          className={`settings-keybindings-chip ${kg.conflict.size > 0 ? "hot" : ""} ${confOnly ? "on" : ""}`}
           aria-pressed={confOnly}
           onClick={() => setConfOnly(!confOnly)}
         >
           {t("冲突")} <span className="settings-keybindings-chip-count">{kg.conflict.size}</span>
         </button>
-        <button
-          type="button"
-          className={`settings-keybindings-chip ${showAdvanced ? "on" : ""}`}
-          aria-pressed={showAdvanced}
-          onClick={() => setShowAdvanced(!showAdvanced)}
-        >
-          {t("需参数 / 内部")}
-        </button>
         <div className="settings-keybindings-spacer" />
-        <span className="settings-keybindings-viewmode">
-          {sortCol
-            ? `${t(SORT_COLUMNS.find((c) => c.col === sortCol)?.label ?? "")} ${sortDir > 0 ? "↑" : "↓"}`
-            : t("默认排序：有绑定浮顶")}
-        </span>
+        <SelectBox
+          value={sortCol ?? "default"}
+          options={[
+            { value: "default", label: t("排序：默认") },
+            { value: "title", label: t("排序：命令") },
+            { value: "key", label: t("排序：快捷键") },
+            { value: "src", label: t("排序：键位来源") },
+            { value: "when", label: t("排序：when 条件") },
+          ]}
+          onChange={(v) => {
+            if (v === "default") clearSort();
+            else toggleSort(v as SortCol);
+          }}
+          aria-label={t("排序")}
+        />
       </div>
 
       <div className="settings-keybindings-body">
@@ -229,11 +235,20 @@ function KeybindingSettingsView({ initialQuery }: KeybindingSettingsViewProps) {
               aria-current={owner === it.owner ? "true" : undefined}
               onClick={() => setOwner(it.owner)}
             >
-              <span className="settings-keybindings-nav-label">{it.label}</span>
+              <span className="settings-keybindings-nav-label">
+                {it.iconManifest && (
+                  <PluginIcon
+                    pluginId={it.owner}
+                    manifest={it.iconManifest}
+                    sharedIcons={sharedIcons}
+                    className="settings-keybindings-nav-icon"
+                  />
+                )}
+                {it.label}
+              </span>
               <span className="settings-keybindings-nav-count">{it.count}</span>
             </button>
           ))}
-          <div className="settings-keybindings-nav-note">{t("一级＝归属身份；选中后二级分组在右侧分节")}</div>
         </nav>
 
         <div className="settings-keybindings-table" role="table" aria-label={t("键盘快捷键")} aria-rowcount={rows.length}>

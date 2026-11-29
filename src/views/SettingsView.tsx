@@ -202,7 +202,7 @@ function SettingsView({ isActive: _isActive, tabId }: SettingsViewProps) {
       </div>
 
       {activeTab === "keybindings" ? (
-        <KeybindingSettingsView initialQuery={keybindingQuery} />
+        <KeybindingSettingsView initialQuery={keybindingQuery} sharedIcons={sharedIcons} />
       ) : (
         <>
           {/* 搜索栏 + Open JSON 按钮 */}

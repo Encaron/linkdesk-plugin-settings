@@ -61,7 +61,6 @@
   "键盘快捷键": "Keyboard Shortcuts",
   "冲突": "Conflicts",
   "需参数": "Needs arguments",
-  "需参数 / 内部": "Needs args / Internal",
   "内部": "Internal",
   "视图态": "View-scoped",
   "同键多域": "Same key, scoped",
@@ -133,5 +132,13 @@
   "把这一格（同一批候选、同一生效值的若干文件类型）在「默认打开方式」覆盖表里的键一并删掉，全部回到插件声明顺序。成功回后置状态 {ok,cleared,remaining}（本次真清了几类、同批还剩几类）。同一 idempotencyKey 重试由宿主回放（收敛写：清到自动是同一终态，⛔ 重复写）。需要 LinkDesk 0.2.48+（一次写 N 类）；旧壳上自动退化为逐类写，结果相同。": "Remove this row's file types from the default-open overrides table and restore them to the plugin-declared order. On success returns the post-state {ok,cleared,remaining} (how many really had an override and how many in the same batch are still overridden). Retrying with the same idempotencyKey is replayed by the host (convergent write — clearing to automatic is the same end state; never writes twice). Requires LinkDesk 0.2.48+ (batch write); older shells fall back to per-type writes with the same result.",
   "重试键：同一键第二次调用回放首次结果（replayed:true），⛔ 再清一次": "Retry key: the same key replays the first result (replayed:true) instead of clearing again",
   "把某个插件名下**真的被设过默认**的文件类型一并恢复自动（键不记在它名下的不动——那是别家的选择），并回后置状态 {ok,pluginId,cleared,remaining}。同一 idempotencyKey 重试由宿主回放（收敛写，⛔ 重复写）。由「按插件浏览」插件卡的齿轮菜单调用。": "Restore every file type that this plugin actually overrides back to automatic (keys owned by other plugins are left alone), and return the post-state {ok,pluginId,cleared,remaining}. Retrying with the same idempotencyKey is replayed by the host (convergent write — never writes twice). Called from the PluginCard gear menu.",
-  "userOnly——AI 正门不可调，仅用户可触发": "userOnly — the AI gateway cannot call it; user-triggered only"
+  "userOnly——AI 正门不可调，仅用户可触发": "userOnly — the AI gateway cannot call it; user-triggered only",
+  "内置命令": "Built-in commands",
+  "排序": "Sort",
+  "排序：默认": "Sort: Default",
+  "排序：命令": "Sort: Command",
+  "排序：快捷键": "Sort: Keybinding",
+  "排序：键位来源": "Sort: Binding Source",
+  "排序：when 条件": "Sort: When",
+  "带参数命令——按键触发不带实参，通常由界面或 AI 调用": "Command takes arguments — a hotkey fires it without them; usually invoked from UI or AI"
 }

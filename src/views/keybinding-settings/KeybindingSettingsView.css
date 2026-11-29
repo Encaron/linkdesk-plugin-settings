@@ -116,6 +116,7 @@
   border-left-color: var(--accent);
 }
 .settings-keybindings-nav-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.settings-keybindings-nav-icon { width: 16px; height: 16px; flex: none; border-radius: 4px; }
 .settings-keybindings-nav-count {
   font-size: var(--font-size-xs);
   color: var(--text-muted);
