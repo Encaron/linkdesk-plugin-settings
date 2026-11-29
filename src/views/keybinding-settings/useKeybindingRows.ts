@@ -176,11 +176,18 @@ export function useKeybindingRows(
       return matchText(r);
     });
     if (sortCol) {
+      // 键位来源的语义档（#14 用户打回：按中文标签拼音排 ⇒ 用户改绑被排到最后、几百条未绑定夹中间）：
+      // 用户改绑 → 插件默认键 → 壳默认键 → 未绑定；同档标题 zh 序。
+      const srcRank = (r: RowModel): number => {
+        if (!r.keys.length) return 3;
+        const s = r.keys[0].source;
+        return s === "user" ? 0 : s === "plugin" ? 1 : s === "builtin" ? 2 : 3;
+      };
       const cmp = (a: RowModel, b: RowModel): number => {
         if (sortCol === "title") return a.title.localeCompare(b.title, "zh");
         if (sortCol === "key")
           return (b.keys.length ? 1 : 0) - (a.keys.length ? 1 : 0) || (a.keys[0]?.key ?? "").localeCompare(b.keys[0]?.key ?? "");
-        if (sortCol === "src") return a.sourceLabel.localeCompare(b.sourceLabel, "zh");
+        if (sortCol === "src") return srcRank(a) - srcRank(b) || a.title.localeCompare(b.title, "zh");
         return (a.keys[0]?.when ?? "").localeCompare(b.keys[0]?.when ?? "");
       };
       list = list.slice().sort((a, b) => cmp(a, b) * sortDir);
