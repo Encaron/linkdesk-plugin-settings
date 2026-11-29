@@ -56,7 +56,11 @@ export interface KeybindingIdentity {
   count: number;
 }
 
-export function useKeybindingRows(initialQuery?: string) {
+export function useKeybindingRows(
+  initialQuery?: string,
+  /** 归一化身份喂入（#5-①）：设置页配置组同源——pluginId → { 显示名, iconManifest }，优先于 manifest 回退 */
+  pluginIdentity?: Record<string, { label: string; iconManifest?: unknown }>,
+) {
   const [search, setSearch] = useState(initialQuery ?? "");
   const [owner, setOwner] = useState("全部");
   const [confOnly, setConfOnly] = useState(false);
@@ -114,10 +118,26 @@ export function useKeybindingRows(initialQuery?: string) {
     if (initialQuery) setSearch(initialQuery);
   }, [initialQuery]);
 
+  // ── 归一化身份合成（#5-①）：设置页配置组喂入**优先**，manifest 投影兜底 ──
+  const mergedNames = useMemo<OwnerNames>(
+    () => ({ ...ownerNames, ...Object.fromEntries(Object.entries(pluginIdentity ?? {}).map(([pid, v]) => [pid, v.label])) }),
+    [ownerNames, pluginIdentity],
+  );
+  const mergedArt = useMemo(
+    () => {
+      const base: Record<string, { icon?: unknown; iconSource?: unknown }> = { ...identityArt };
+      for (const [pid, v] of Object.entries(pluginIdentity ?? {})) {
+        if (v.iconManifest !== undefined) base[pid] = v.iconManifest as { icon?: unknown; iconSource?: unknown };
+      }
+      return base;
+    },
+    [identityArt, pluginIdentity],
+  );
+
   // ── 纯模型（依赖变化才重算；冲突表一次算好，⛔ 每行重算——06 审计 P2）──
   const { rows: allRows, orphans } = useMemo(
-    () => buildRows(commands, bindings, installed, ownerNames, (k) => i18n.t(k)),
-    [commands, bindings, installed, ownerNames],
+    () => buildRows(commands, bindings, installed, mergedNames, (k) => i18n.t(k)),
+    [commands, bindings, installed, mergedNames],
   );
   const kg = useMemo(() => computeKeyGroups(bindings, conflicts), [bindings, conflicts]);
 
@@ -128,13 +148,13 @@ export function useKeybindingRows(initialQuery?: string) {
     for (const [pid, count] of counts) {
       list.push({
         owner: pid,
-        label: ownerLabel(pid === "builtin" ? undefined : pid, installed, ownerNames, (k) => i18n.t(k)),
+        label: ownerLabel(pid === "builtin" ? undefined : pid, installed, mergedNames, (k) => i18n.t(k)),
         count,
-        iconManifest: identityArt[pid],
+        iconManifest: mergedArt[pid],
       });
     }
     return list;
-  }, [allRows, installed, ownerNames, identityArt]);
+  }, [allRows, installed, mergedNames, mergedArt]);
 
   // ── 过滤 + 排序 ──
   const visible = useMemo(() => {

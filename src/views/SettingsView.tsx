@@ -136,6 +136,19 @@ function SettingsView({ isActive: _isActive, tabId }: SettingsViewProps) {
     () => findManagerPluginId(groupsRaw, allProps),
     [groupsRaw, allProps],
   );
+  // ── 归一化（#5-①）：快捷键页身份的**图标/显示名同源喂入**——直接用本页配置组的装配期裁决
+  //    （iconManifest ＋ 组声明标题），两页一个数据源；插件无配置组时快捷键页回退 manifest 身份。
+  const kbIdentityFeed = useMemo(() => {
+    const feed: Record<string, { label: string; iconManifest?: unknown }> = {};
+    for (const g of groupsRaw) {
+      if (!g.pluginId || g.pluginId in feed) continue;
+      feed[g.pluginId] = {
+        label: g.title,
+        iconManifest: g.iconManifest ?? resolveGroupIconManifest(undefined, g.icon, sharedIcons),
+      };
+    }
+    return feed;
+  }, [groupsRaw, sharedIcons]);
   // 数据**住这一层**（不在管理器视图里）：左侧导航的计数徽标要数管理器的 `navCount`，而管理器视图
   // 只在该组激活时才挂载——数据若住视图里，徽标在切到那组之前永远是 0（钩子第二参 = 懒加载开关）。
   const fileAssociations = useFileAssociationsModel(search, managerPluginId !== null);
@@ -203,7 +216,7 @@ function SettingsView({ isActive: _isActive, tabId }: SettingsViewProps) {
       </div>
 
       {activeTab === "keybindings" ? (
-        <KeybindingSettingsView initialQuery={keybindingQuery} sharedIcons={sharedIcons} />
+        <KeybindingSettingsView initialQuery={keybindingQuery} sharedIcons={sharedIcons} pluginIdentity={kbIdentityFeed} />
       ) : (
         <>
           {/* 搜索栏 + Open JSON 按钮 */}

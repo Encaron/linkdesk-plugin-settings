@@ -29,4 +29,7 @@ export interface KeybindingSettingsViewProps {
   initialQuery?: string;
   /** 共享图标快照——PluginIcon 渲染身份图标（宿主 iconTheme:changed 广播，SettingsView 持有透传） */
   sharedIcons?: Record<string, SharedIconDefault>;
+  /** 归一化身份喂入（#5-①）：pluginId → { 显示名, iconManifest }——**设置页配置组同源**（原班原样），
+   *  SettingsView 从 groupsRaw 装配喂入；无配置组的插件由快捷键页回退 manifest 身份。 */
+  pluginIdentity?: Record<string, { label: string; iconManifest?: unknown }>;
 }

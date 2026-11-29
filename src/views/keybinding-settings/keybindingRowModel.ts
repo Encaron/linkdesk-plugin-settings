@@ -113,9 +113,10 @@ export function buildRows(
 ): { rows: RowModel[]; orphans: OrphanModel[] } {
   const byCommand = new Map<string, BindingView[]>();
   for (const b of bindings) {
-    const list = byCommand.get(b.command);
+    const cmd = b.command ?? "";
+    const list = byCommand.get(cmd);
     if (list) list.push({ key: b.key, source: b.source, when: b.when });
-    else byCommand.set(b.command, [{ key: b.key, source: b.source, when: b.when }]);
+    else byCommand.set(cmd, [{ key: b.key, source: b.source, when: b.when }]);
   }
   const rows: RowModel[] = [];
   const seen = new Set<string>();
@@ -137,11 +138,12 @@ export function buildRows(
     });
   }
   const orphans = bindings
-    .filter((b) => !seen.has(b.command))
+    .filter((b) => !seen.has(b.command ?? ""))
     .reduce<OrphanModel[]>((acc, b) => {
+      const cmd = b.command ?? "";
       const last = acc[acc.length - 1];
-      if (last && last.command === b.command) last.keys.push({ key: b.key, source: b.source, when: b.when });
-      else acc.push({ command: b.command, keys: [{ key: b.key, source: b.source, when: b.when }] });
+      if (last && last.command === cmd) last.keys.push({ key: b.key, source: b.source, when: b.when });
+      else acc.push({ command: cmd, keys: [{ key: b.key, source: b.source, when: b.when }] });
       return acc;
     }, []);
   return { rows, orphans };

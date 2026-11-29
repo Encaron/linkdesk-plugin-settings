@@ -36,7 +36,7 @@ const SORT_COLUMNS: Array<{ col: SortCol; label: string }> = [
   { col: "when", label: "when 条件" },
 ];
 
-function KeybindingSettingsView({ initialQuery, sharedIcons }: KeybindingSettingsViewProps) {
+function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: KeybindingSettingsViewProps) {
   const { t } = useTranslation();
   const {
     search, setSearch,
@@ -48,7 +48,7 @@ function KeybindingSettingsView({ initialQuery, sharedIcons }: KeybindingSetting
     recordedChord, clearRecordedChord, captureRecordedChord,
     sortCol, sortDir, toggleSort, clearSort,
     sections, bindings,
-  } = useKeybindingRows(initialQuery);
+  } = useKeybindingRows(initialQuery, pluginIdentity);
   const editor = useKeybindingEditor(bindings);
   const { gear, handleGearClick, handleGearClose } = useKeybindingGearMenu();
   const { editingRow, editRowRef, startEdit, splitChord } = editor;
