@@ -79,7 +79,7 @@
   "重置为默认": "Reset to Default",
   "需要你做选择的类型": "Types that need your choice",
   "颜色域来源——指定主题配方的配色变体（选「跟随主题」= 整体配方配色）": "Color domain source — pick a colorway of a theme recipe (choose \"Follow Theme\" for the whole recipe's colors)",
-  "默认打开方式": "Default Applications",
+  "默认打开方式": "Default Openers",
   "、": ", ",
   "JSON": "JSON",
   "进入某条命令的快捷键编辑态（等于在「快捷键」页双击那一行）：人在快捷键页时当场进编辑态，不在时才先请壳把这一页开出来；再按 command 指定要改哪条——不指定则弹命令选择器让使用者挑。⚠️ 只把那一行切进编辑态，新按键仍由使用者按（Enter 落地、Esc 取消）——不做「代按代存」。": "Start editing a command's keybinding (same as double-clicking its row on the Keybindings page): if the page is open, enter edit mode immediately; otherwise ask the shell to open it first. Then use command to select the row—when omitted, show the command picker. Only that row enters edit mode; the user still presses the new keys (Enter commits, Esc cancels).",
