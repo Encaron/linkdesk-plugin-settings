@@ -1,7 +1,7 @@
-/**
- * Keyboard Shortcuts 设置子栏样式——对标 VS Code Keyboard Shortcuts 页面。
- * E3f #59。双 tab + 表格视图 + 冲突检测。
- */
+/* Keyboard Shortcuts 子栏——2026-11-30 重写（T1，快捷键页改版案）。
+   色彩全走 var(--xxx)（硬约束 1）；字号/间距走度量 token 与 4px 栅（lint 门禁）；
+   布局响应走 @container（.ldk-tab-content 是尺寸容器，⛔ @media）；
+   sticky 三层：表头 top:0 / 分节节头 top:表头高 / 孤儿节头同。 */
 
 .settings-keybindings-view {
   display: flex;
@@ -12,148 +12,316 @@
   color: var(--text-primary);
 }
 
-/* ── 搜索栏 ── */
-
-.settings-keybindings-search-bar {
+/* ── 工具行 ── */
+.settings-keybindings-toolbar {
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
-  gap: 8px;
-}
-
-.settings-keybindings-search-icon {
-  font-size: var(--font-size-lg); /* E5.8 Phase 12 #174：搜索 codicon 内容图标 14→lg */
-  color: var(--text-muted);
   flex-shrink: 0;
 }
-
-.settings-keybindings-search-input {
+.settings-keybindings-search {
   flex: 1;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  font-size: var(--font-size-md); /* E5.8 Phase 12 #174：search-input 13→md */
-  padding: 4px 8px;
-  outline: none;
-}
-
-.settings-keybindings-search-input:focus {
-  border-color: var(--accent);
-}
-
-/* ── 表格 ── */
-
-.settings-keybindings-table {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.settings-keybindings-header {
-  display: grid;
-  grid-template-columns: 2fr 1fr 80px 120px;
-  padding: 8px 16px;
-  font-size: var(--font-size-sm); /* E5.8 Phase 12 #174：header 12→sm */
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  position: sticky;
-  top: 0;
-  background: var(--bg-window);
-  border-bottom: 1px solid var(--border);
-  z-index: 1;
-}
-
-.settings-keybindings-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 80px 120px;
-  padding: 6px 16px;
-  font-size: var(--font-size-md); /* E5.8 Phase 12 #174：row 13→md */
-  border-bottom: 1px solid var(--border);
-  cursor: default;
-  align-items: center;
-}
-
-.settings-keybindings-row {
-  cursor: pointer;
-}
-
-.settings-keybindings-row:hover {
-  background: var(--hover-overlay);
-}
-
-.settings-keybindings-row.conflict {
-  background: color-mix(in srgb, var(--error) 8%, transparent); /* E5.8#128.8：rgba 硬编码 → error token 8% 合成 */
-}
-
-.settings-keybindings-row.conflict:hover {
-  background: color-mix(in srgb, var(--error) 14%, transparent);
-}
-
-.settings-keybindings-col-command {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-primary);
-}
-
-.settings-keybindings-col-command-id {
-  font-size: var(--font-size-xs); /* E5.8 Phase 12 #174：command-id 11→xs */
-  color: var(--text-muted);
-  margin-top: 1px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.settings-keybindings-col-key {
-  font-family: var(--font-mono, 'Cascadia Code', 'Fira Code', 'Consolas', monospace);
-  font-size: var(--font-size-sm); /* E5.8 Phase 12 #174：col-key 12→sm（--font-mono 字族不受影响） */
-  padding: 2px 6px;
-  background: var(--hover-overlay);
-  border-radius: 3px;
-  white-space: nowrap;
-  width: fit-content;
-}
-
-.settings-keybindings-col-key.conflict-key {
-  color: var(--error); /* E5.8#128.8：#f44747 fallback → 主题 error token */
-  background: color-mix(in srgb, var(--error) 12%, transparent);
-}
-
-.settings-keybindings-col-key-none {
-  font-size: var(--font-size-lg); /* E5.8 Phase 12 #174：key-none 14→lg */
-  color: var(--text-muted);
-}
-
-.settings-keybindings-col-source {
-  font-size: var(--font-size-sm); /* E5.8 Phase 12 #174：col-source 12→sm */
-  color: var(--text-muted);
-}
-
-.settings-keybindings-col-when {
-  font-size: var(--font-size-sm); /* E5.8 Phase 12 #174：col-when 12→sm（--font-mono 字族不受影响） */
-  color: var(--text-muted);
-  font-family: var(--font-mono, monospace);
-}
-
-/* ── 空状态 ── */
-
-.settings-keybindings-empty {
+  max-width: 380px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 200px;
-  font-size: var(--font-size-md); /* E5.8 Phase 12 #174：empty 13→md */
-  color: var(--text-muted);
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
 }
+.settings-keybindings-search:focus-within { border-color: var(--accent); }
+.settings-keybindings-search-icon { color: var(--text-muted); font-size: var(--font-size-lg); }
+.settings-keybindings-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+}
+.settings-keybindings-search input::placeholder { color: var(--text-muted); }
 
-/* ── E3f #59-D：行内编辑 ✓✕ + 双框 chord ── */
+.settings-keybindings-btn,
+.settings-keybindings-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 4px 12px;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.settings-keybindings-btn:hover,
+.settings-keybindings-chip:hover { background: var(--hover-overlay); color: var(--text-primary); }
+.settings-keybindings-chip.on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.settings-keybindings-btn.recording {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+/* 冲突计数：描边式（审计 P1——白字对 --error 仅 3.7:1 不达 AA；描边取同色对 4.5:1+） */
+.settings-keybindings-chip-count {
+  font: 600 var(--font-size-xs) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--error);
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 14%, transparent);
+}
+.settings-keybindings-spacer { flex: 1; }
+.settings-keybindings-viewmode { font-size: var(--font-size-xs); color: var(--text-muted); white-space: nowrap; }
 
-.settings-keybindings-row.editing {
+/* ── 双栏：一级侧栏 + 主区 ── */
+.settings-keybindings-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.settings-keybindings-nav {
+  width: 200px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 8px 0;
+}
+.settings-keybindings-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 20px;
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-keybindings-nav-item:hover { background: var(--hover-overlay); }
+.settings-keybindings-nav-item.active {
   background: var(--hover-overlay);
+  color: var(--text-primary);
+  font-weight: 500;
+  border-left-color: var(--accent);
+}
+.settings-keybindings-nav-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.settings-keybindings-nav-count {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  background: var(--hover-overlay);
+  padding: 0 6px;
+  border-radius: 10px;
+}
+.settings-keybindings-nav-note {
+  padding: 8px 16px;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
+/* ── 主区表格 ── */
+.settings-keybindings-table { flex: 1; min-width: 0; overflow-y: auto; position: relative; }
+.settings-keybindings-header,
+.settings-keybindings-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) 200px 92px 140px 34px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 16px;
+}
+.settings-keybindings-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg-window);
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  user-select: none;
+}
+.settings-keybindings-header [role="columnheader"] { display: inline-flex; align-items: center; }
+.settings-keybindings-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.settings-keybindings-sort:hover { background: var(--hover-overlay); color: var(--text-primary); }
+.settings-keybindings-sort-arrow { font-size: var(--font-size-xs); }
+.settings-keybindings-clearsort {
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  padding: 1px 8px;
+  cursor: pointer;
+}
+.settings-keybindings-clearsort:hover { background: var(--hover-overlay); color: var(--text-primary); }
+
+.settings-keybindings-section-head,
+.settings-keybindings-orphan-head {
+  position: sticky;
+  top: 28px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--separator);
+}
+.settings-keybindings-section-count {
+  font: 500 var(--font-size-xs) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+.settings-keybindings-row {
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--font-size-md);
+  position: relative;
+}
+.settings-keybindings-row:hover { background: var(--hover-overlay); }
+.settings-keybindings-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.settings-keybindings-row.conflict { background: color-mix(in srgb, var(--error) 8%, transparent); }
+.settings-keybindings-row.conflict:hover { background: color-mix(in srgb, var(--error) 14%, transparent); }
+.settings-keybindings-row.orphan {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text-muted) 5%, transparent);
+}
+.settings-keybindings-row.editing {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.settings-keybindings-col-command { min-width: 0; }
+.settings-keybindings-cmd-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-primary); }
+.settings-keybindings-title-text { min-width: 0; }
+.settings-keybindings-owner {
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex: none;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.settings-keybindings-col-command-id {
+  font-family: var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-keybindings-badge {
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex: none;
+}
+.settings-keybindings-badge.param { color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--border)); }
+.settings-keybindings-badge.internal { color: var(--text-muted); border: 1px dashed var(--border); }
+.settings-keybindings-badge.multi { color: var(--status-connected); border: 1px solid color-mix(in srgb, var(--status-connected) 55%, var(--border)); }
+.settings-keybindings-badge.user { color: var(--status-connected); border: 1px solid color-mix(in srgb, var(--status-connected) 55%, var(--border)); }
+
+.settings-keybindings-col-keys { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; position: relative; }
+.settings-keybindings-key {
+  font: 600 var(--font-size-sm) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 8px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.settings-keybindings-key.user-key { border-color: var(--status-connected); }
+.settings-keybindings-key.conflict-key { border-color: var(--error); color: var(--error); }
+.settings-keybindings-col-key-none { color: var(--text-muted); }
+
+.settings-keybindings-col-source { font-size: var(--font-size-sm); color: var(--text-secondary); }
+.settings-keybindings-col-when {
+  font-family: var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-keybindings-row-gear {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+  cursor: pointer;
+}
+.settings-keybindings-row:hover .settings-keybindings-row-gear,
+.settings-keybindings-row-gear:focus-visible { opacity: 1; }
+.settings-keybindings-row-gear:hover { background: var(--hover-overlay); color: var(--text-primary); }
+
+.settings-keybindings-mini {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  font-size: var(--font-size-xs);
+  padding: 1px 8px;
+  cursor: pointer;
+}
+.settings-keybindings-mini:hover { background: var(--hover-overlay); color: var(--text-primary); }
+
+.settings-keybindings-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-md);
+}
+.settings-keybindings-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── 分节/孤儿包装（lint：类名引用须有定义）── flow-root = 节头 sticky 的包含块收敛到本节 */
+.settings-keybindings-section { display: flow-root; }
+.settings-keybindings-orphan { display: flow-root; }
+
+/* ── E3f #59-D：行内编辑器样式（2026-11-30 重写时自旧版原样回收——InlineChordEditor 引用方不变）── */
 .settings-keybindings-inline-edit {
   display: flex;
   align-items: center;
@@ -167,13 +335,13 @@
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 3px;
-  font-size: var(--font-size-xs); /* E5.8 Phase 12 #174：chord-field 11→xs（--font-mono 字族不受影响） */
+  font-size: var(--font-size-xs);
   font-family: var(--font-mono, 'Cascadia Code', 'Fira Code', 'Consolas', monospace);
   color: var(--text-primary);
   text-align: center;
   outline: none;
   white-space: nowrap;
-  line-height: 1.5; /* E5.8 Phase 12 #174：18px 写死 → 单位 1.5（xs 12px×1.5=18px，1.0 零变化） */
+  line-height: 1.5;
 }
 
 .settings-keybindings-chord-field.active {
@@ -187,14 +355,14 @@
 }
 
 .settings-keybindings-inline-conflict {
-  font-size: var(--font-size-md); /* E5.8 Phase 12 #174：inline-conflict 13→md */
-  color: var(--error); /* E5.8#128.8：#f44747 fallback → 主题 error token */
+  font-size: var(--font-size-md);
+  color: var(--error);
   flex-shrink: 0;
   cursor: help;
 }
 
 .settings-keybindings-inline-btn {
-  width: calc(20px * var(--ui-scale)); /* E5.8 Phase 12 #174：✓✕ 按钮盒乘 scale */
+  width: calc(20px * var(--ui-scale));
   height: calc(20px * var(--ui-scale));
   display: flex;
   align-items: center;
@@ -203,7 +371,7 @@
   border: 1px solid var(--border);
   border-radius: 3px;
   color: var(--text-primary);
-  font-size: var(--font-size-lg); /* E5.8 Phase 12 #174：✓✕ codicon 内容图标（基类 16px）→lg */
+  font-size: var(--font-size-lg);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -228,45 +396,43 @@
 }
 
 .settings-keybindings-inline-btn.cancel:hover {
-  color: var(--error); /* E5.8#128.8：#f44747 fallback → 主题 error token */
+  color: var(--error);
 }
 
-/* ── E3f #59-G：快捷键行齿轮（2026-10-05 件 2 起为**每行常显**的菜单入口） ── */
-
-.settings-keybindings-row-gear {
-  flex-shrink: 0;
-  width: calc(20px * var(--ui-scale)); /* E5.8 Phase 12 #174：齿轮按钮盒乘 scale */
-  height: calc(20px * var(--ui-scale));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  background: transparent;
-  border: none;
-  border-radius: 3px;
-  color: var(--text-muted);
-  font-size: var(--font-size-lg); /* E5.8 Phase 12 #174：齿轮 codicon 内容图标（基类 16px）→lg */
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 120ms ease;
-  margin-left: 2px;
+/* ── 窄面板形态（审计 P1）：悬浮面板宽度下侧栏折叠成横滚分类条、when 列隐藏 ──
+   容器 = .ldk-tab-content（宿主已声明 container-type）——⛔ @media（插件视图按容器，硬约束 29） */
+@container (max-width: 640px) {
+  .settings-keybindings-body { flex-direction: column; overflow-y: auto; }
+  .settings-keybindings-nav {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    flex-shrink: 0;
+  }
+  .settings-keybindings-nav-item {
+    width: auto;
+    flex: none;
+    border-left: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    gap: 8px;
+  }
+  .settings-keybindings-nav-item.active { border-color: var(--accent); color: var(--accent); }
+  .settings-keybindings-nav-note { display: none; }
+  .settings-keybindings-header,
+  .settings-keybindings-row { grid-template-columns: minmax(180px, 1.5fr) 160px 80px 34px; }
+  .settings-keybindings-col-when { display: none; }
+  .settings-keybindings-header [role="columnheader"]:nth-child(4) { display: none; }
+  .settings-keybindings-viewmode { display: none; }
 }
 
-.settings-keybindings-row:hover .settings-keybindings-row-gear {
-  opacity: 1;
-}
-
-.settings-keybindings-row-gear:hover {
-  background: var(--hover-overlay);
-  color: var(--text-primary);
-}
-
-/* 件 2 判据 8（键盘可达性）：齿轮常显后它**每一行都在 Tab 序列里**，而基态 `opacity:0`
-   只在行 hover 时抬到 1——纯键盘用户会停在一个**看不见**的按钮上。
-   `:focus-visible` 同时抬 opacity 与给焦点环（焦点环形态照 `SettingsView.css` 的
-   `.settings-role-switch-btn:focus-visible`：2px accent + 2px offset），配色全走 CSS 变量。 */
-.settings-keybindings-row-gear:focus-visible {
-  opacity: 1;
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  .settings-keybindings-btn,
+  .settings-keybindings-chip,
+  .settings-keybindings-row-gear { transition: none; }
 }

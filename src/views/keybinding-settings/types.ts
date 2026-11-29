@@ -1,18 +1,21 @@
 /**
- * 快捷键设置视图的类型——E6#87d 自 KeybindingSettingsView.tsx 逐字搬出（只搬家，零逻辑变更）。
+ * 快捷键设置视图的类型——E6#87d 自 KeybindingSettingsView.tsx 搬出；
+ * 2026-11-30 重写（T1）：行模型迁 `keybindingRowModel.ts`（owner/多绑定/孤儿/when-aware 双轨），
+ * 本文件只留视图 props 与 IPC 面形状。
  */
 
-/** 表格一行（命令 + 其绑定 + 冲突标记由消费方叠加） */
+export type { BindingView, CommandDTO, KeyGroups, OrphanModel, RowModel } from "./keybindingRowModel";
+
+/** 编辑器/齿轮的行形状（按命令维度；key = 首键或 "—"）——旧消费方（useKeybindingEditor/useKeybindingGearMenu）沿用 */
 export interface KeybindingRow {
   command: string;
   title: string;
   key: string;
-  source: string;
+  source?: string;
   when?: string;
-  pluginId?: string;
 }
 
-/** 壳快捷键注册表的一条绑定（IPC 面收窄后的形状） */
+/** 壳快捷键注册表的一条绑定（IPC 面收窄后的形状，含命令字段——编辑器冲突过滤消费） */
 export interface KeybindingBinding {
   command: string;
   key: string;

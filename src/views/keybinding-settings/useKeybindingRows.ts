@@ -1,37 +1,80 @@
 /**
- * 快捷键表格的数据层——命令 + 绑定 + 冲突三路拉取、排序、搜索过滤。
- * E6#87d 自 KeybindingSettingsView.tsx 逐字搬出（只搬家，零逻辑变更；内层重名局部变量 rows → list 改名消歧）。
+ * 快捷键表格的数据层 hook——2026-11-30 重写（T1-1/T1-3/T1-4/T1-8/T1-9，规格 = 待抉择池 03 台账 v2 ＋ 06 审计）。
  *
- * 🔥 E5.5#7-p2 多 WebView 改造：零 import @src/core，全走 window.linkdesk.* IPC。
+ * 数据四路拉取：命令（getCommands DTO：owner/category/params/userOnly/hiddenInKeybindings）
+ * ＋绑定全量（不折叠）＋冲突（壳注册表，when-aware 权威）＋插件清单（归属显示名）。
+ * 纯模型在 `keybindingRowModel.ts`（直测）；本 hook 只管拉取/订阅/过滤/排序状态。
+ *
+ * 过滤域（06 审计吸收）：owner（一级身份）· 搜索（标题/ID/键/when/归属名）· 录制键 chord（集合等价匹配）
+ * · 冲突 chip · 高级区折叠（需参数 / userOnly 默认收起——D2）。`hiddenInKeybindings` 在模型层整条排除。
  */
 
 import { useState, useMemo, useCallback, useEffect } from "react";
+import i18n from "i18next";
 import { compareKeybindingRows } from "./keybindingRowSort";
-import type { KeybindingRow, KeybindingBinding } from "./types";
+import {
+  buildRows,
+  computeKeyGroups,
+  chordMatchesBinding,
+  isModifierKey,
+  chordFromEvent,
+  ownerLabel,
+  type BindingView,
+  type CommandDTO,
+  type ConflictEntry,
+  type OrphanModel,
+  type OwnerNames,
+  type RowModel,
+} from "./keybindingRowModel";
+
+export type { RowModel } from "./keybindingRowModel";
+import type { KeybindingBinding } from "./types";
 
 function lk() {
   return window.linkdesk;
 }
 
+export type SortCol = "title" | "key" | "src" | "when";
+
+export interface KeybindingIdentity {
+  owner: string;
+  label: string;
+  count: number;
+}
+
 export function useKeybindingRows(initialQuery?: string) {
   const [search, setSearch] = useState(initialQuery ?? "");
+  const [owner, setOwner] = useState("全部");
+  const [confOnly, setConfOnly] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recordedChord, setRecordedChord] = useState("");
+  const [sortCol, setSortCol] = useState<SortCol | null>(null);
+  const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [version, setVersion] = useState(0);
 
-  // E5.5#7-p2：IPC 异步数据——getCommands / getConflicts 是 Promise
-  const [commands, setCommands] = useState<Array<{ id: string; title?: string }>>([]);
-  const [conflictKeys, setConflictKeys] = useState<Set<string>>(new Set());
-  const [allKeybindings, setAllKeybindings] = useState<KeybindingBinding[]>([]);
+  const [commands, setCommands] = useState<CommandDTO[]>([]);
+  const [bindings, setBindings] = useState<KeybindingBinding[]>([]);
+  const [conflicts, setConflicts] = useState<ConflictEntry[]>([]);
+  const [ownerNames, setOwnerNames] = useState<OwnerNames>({});
 
   const loadData = useCallback(async () => {
     const linkdesk = lk();
-    const [cmds, conflicts, kbs] = await Promise.all([
+    const [cmds, kbs, conflicts, manifests] = await Promise.all([
       linkdesk.commands?.getCommands?.() ?? Promise.resolve([]),
-      linkdesk.keybindings?.getConflicts?.() ?? Promise.resolve([]),
       linkdesk.keybindings?.getKeybindings?.() ?? Promise.resolve([]),
+      linkdesk.keybindings?.getConflicts?.() ?? Promise.resolve([]),
+      linkdesk.pluginManager?.list?.() ?? Promise.resolve([]),
     ]);
-    setCommands(cmds as Array<{ id: string; title?: string }>);
-    setConflictKeys(new Set((conflicts as Array<{ key: string }>).map((c: { key: string }) => c.key)));
-    setAllKeybindings(kbs as KeybindingBinding[]);
+    setCommands((cmds ?? []) as CommandDTO[]);
+    setBindings((kbs ?? []) as KeybindingBinding[]);
+    setConflicts((conflicts ?? []) as ConflictEntry[]);
+    const names: OwnerNames = {};
+    for (const m of ((manifests ?? []) as Array<{ pluginId?: string; title?: string; name?: string }>)) {
+      const pid = m.pluginId;
+      if (pid && !(pid in names)) names[pid] = m.title ?? m.name ?? pid;
+    }
+    setOwnerNames(names);
   }, []);
 
   // 监听插件生命周期 + 快捷键注册表变更——表格自动刷新（#59-B）
@@ -43,45 +86,130 @@ export function useKeybindingRows(initialQuery?: string) {
     return () => { unsub1?.(); unsub2?.(); };
   }, [loadData]);
 
-  // version 变更 → 重新拉取数据
   useEffect(() => { loadData(); }, [version, loadData]);
 
   useEffect(() => {
     if (initialQuery) setSearch(initialQuery);
   }, [initialQuery]);
 
-  // E3f #59-C：完整命令视图——以 CommandRegistry 为数据源，合并快捷键绑定
-  const rows = useMemo(() => {
-    const kbMap = new Map(allKeybindings.map((kb) => [kb.command, kb]));
-    const list: Array<KeybindingRow & { _conflict: boolean }> = commands.map((cmd) => {
-      const kb = kbMap.get(cmd.id);
-      return {
-        command: cmd.id,
-        title: cmd.title ?? cmd.id,
-        key: kb?.key ?? "—",
-        source: kb?.source ?? "—",
-        when: kb?.when,
-        pluginId: kb?.pluginId,
-        _conflict: kb ? conflictKeys.has(kb.key) : false,
-      };
-    });
-    // 有绑定的命令浮顶，再按命令标题字母序——对齐 VS Code Keyboard Shortcuts 默认排序（compareKeybindingData）
-    list.sort(compareKeybindingRows);
+  // ── 纯模型（依赖变化才重算；冲突表一次算好，⛔ 每行重算——06 审计 P2）──
+  const { rows: allRows, orphans } = useMemo(
+    () => buildRows(commands, bindings, ownerNames, (k) => i18n.t(k)),
+    [commands, bindings, ownerNames],
+  );
+  const kg = useMemo(() => computeKeyGroups(bindings, conflicts), [bindings, conflicts]);
+
+  const identities = useMemo<KeybindingIdentity[]>(() => {
+    const counts = new Map<string, number>();
+    for (const r of allRows) counts.set(r.owner, (counts.get(r.owner) ?? 0) + 1);
+    const list: KeybindingIdentity[] = [{ owner: "全部", label: i18n.t("全部"), count: allRows.length }];
+    for (const [pid, count] of counts) {
+      list.push({ owner: pid, label: ownerLabel(pid, ownerNames, (k) => i18n.t(k)), count });
+    }
     return list;
-  }, [commands, allKeybindings, conflictKeys]);
+  }, [allRows, ownerNames]);
 
-  const filtered = useMemo(() => {
-    if (!search.trim()) return rows;
-    const q = search.toLowerCase();
-    return rows.filter(
-      (r) =>
-        r.command.toLowerCase().includes(q) ||
-        r.title.toLowerCase().includes(q) ||
-        r.key.toLowerCase().includes(q) ||
-        (r.when ?? "").toLowerCase().includes(q) ||
-        (r.source ?? "").toLowerCase().includes(q)
-    );
-  }, [rows, search]);
+  // ── 过滤 + 排序 ──
+  const visible = useMemo(() => {
+    const q = recordedChord ? recordedChord : search.trim().toLowerCase();
+    const matchText = (r: RowModel) =>
+      !q ||
+      r.command.toLowerCase().includes(q) ||
+      r.title.toLowerCase().includes(q) ||
+      r.ownerLabel.toLowerCase().includes(q) ||
+      r.keys.some((k) => k.key.toLowerCase().includes(q)) ||
+      (r.keys[0]?.when ?? "").toLowerCase().includes(q);
+    let list = allRows.filter((r) => {
+      if (owner !== "全部" && r.owner !== owner) return false;
+      if (confOnly && !r.keys.some((k) => kg.conflict.has(k.key))) return false;
+      if (!showAdvanced && (r.hasParams || r.userOnly)) return false; // D2：需参数 / userOnly 折叠进高级区
+      if (recordedChord) return r.keys.some((k) => chordMatchesBinding(recordedChord, k.key));
+      return matchText(r);
+    });
+    if (sortCol) {
+      const cmp = (a: RowModel, b: RowModel): number => {
+        if (sortCol === "title") return a.title.localeCompare(b.title, "zh");
+        if (sortCol === "key")
+          return (b.keys.length ? 1 : 0) - (a.keys.length ? 1 : 0) || (a.keys[0]?.key ?? "").localeCompare(b.keys[0]?.key ?? "");
+        if (sortCol === "src") return a.sourceLabel.localeCompare(b.sourceLabel, "zh");
+        return (a.keys[0]?.when ?? "").localeCompare(b.keys[0]?.when ?? "");
+      };
+      list = list.slice().sort((a, b) => cmp(a, b) * sortDir);
+    } else {
+      // 默认排序保留现状规则：有绑定浮顶 + 标题 zh 序（#59-C 对齐 VS Code compareKeybindingData）
+      list = list.slice().sort(compareKeybindingRows);
+    }
+    return list;
+  }, [allRows, kg, owner, confOnly, showAdvanced, recordedChord, search, sortCol, sortDir]);
 
-  return { search, setSearch, rows: filtered, allKeybindings };
+  const sections = useMemo(() => {
+    if (owner === "全部" || sortCol) return null; // 全部＝平铺浮顶；排序态＝平铺
+    const byCat = new Map<string, RowModel[]>();
+    for (const r of visible) {
+      const cat = r.category ?? i18n.t("未分组");
+      const list = byCat.get(cat);
+      if (list) list.push(r);
+      else byCat.set(cat, [r]);
+    }
+    return Array.from(byCat.entries()).map(([cat, rows]) => ({ cat, rows }));
+  }, [visible, owner, sortCol]);
+
+  const toggleSort = useCallback((col: SortCol) => {
+    setSortCol((prev) => {
+      if (prev === col) {
+        setSortDir((d) => (d === 1 ? -1 : 1));
+        return prev;
+      }
+      setSortDir(1);
+      return col;
+    });
+  }, []);
+
+  const clearSort = useCallback(() => {
+    setSortCol(null);
+    setSortDir(1);
+  }, []);
+
+  const setOwnerAndReset = useCallback((next: string) => {
+    setOwner(next);
+    setRecordedChord("");
+  }, []);
+
+  /** 录制态 keydown——修饰键单按不收（等真键）；Esc 退出；其余归一成 chord 并退出录制 */
+  const captureRecordedChord = useCallback((e: KeyboardEvent): "captured" | "cancelled" | "ignored" => {
+    if (e.key === "Escape") {
+      setRecording(false);
+      setRecordedChord("");
+      return "cancelled";
+    }
+    if (isModifierKey(e.key)) return "ignored";
+    const chord = chordFromEvent(e);
+    setRecording(false);
+    setRecordedChord(chord);
+    return "captured";
+  }, []);
+
+  const clearRecordedChord = useCallback(() => setRecordedChord(""), []);
+
+  return {
+    search, setSearch,
+    owner, setOwner: setOwnerAndReset,
+    identities,
+    rows: visible,
+    allRows,
+    bindings,
+    orphans,
+    kg,
+    confOnly, setConfOnly,
+    showAdvanced, setShowAdvanced,
+    recording, setRecording,
+    recordedChord, clearRecordedChord, captureRecordedChord,
+    sortCol, sortDir, toggleSort, clearSort,
+    sections,
+  };
+}
+
+/** 编辑器对接的旧行形状（useKeybindingEditor 按命令维度工作，取首键预填） */
+export function toEditorRow(r: RowModel) {
+  return { command: r.command, title: r.title, key: r.keys[0]?.key ?? "—", when: r.keys[0]?.when };
 }

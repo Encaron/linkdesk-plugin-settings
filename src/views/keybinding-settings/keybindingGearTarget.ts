@@ -90,7 +90,7 @@ export function keybindingGearContext(row: KeybindingRow, canClear: boolean): Ke
     command: row.command,
     title: row.title,
     key: row.key,
-    source: row.source,
+    source: row.source ?? "",
     ...(row.when ? { when: row.when } : {}),
     [KEYBINDING_GEAR_WHEN.hasKey]: row.key !== NO_KEY,
     [KEYBINDING_GEAR_WHEN.isUser]: row.source === "user",
