@@ -103,6 +103,11 @@
   top: 0;
   z-index: 6;
   background: var(--bg-window);
+  /* #11 磨砂（宿主唯一出处）：表头吸顶时压住滚动内容与壁纸。
+     🔴 用宿主玻璃组 token --glass-blur/--glass-saturate（作者面 05-ui-conventions §11 正典）。
+     ⛔ --surface-blur 是插件市场自己 CSS 的局部变量，不是宿主 token（上一版接错，CDP 实测算出 none）。 */
+  -webkit-backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
+  backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
   border-bottom: 1px solid var(--separator);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
@@ -123,16 +128,6 @@
 }
 .settings-keybindings-sort:hover { background: var(--hover-overlay); color: var(--text-primary); }
 .settings-keybindings-sort-arrow { font-size: var(--font-size-xs); }
-.settings-keybindings-clearsort {
-  border: 1px solid var(--border);
-  background: var(--bg-input);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  padding: 1px 8px;
-  cursor: pointer;
-}
-.settings-keybindings-clearsort:hover { background: var(--hover-overlay); color: var(--text-primary); }
 
 .settings-keybindings-section-head,
 .settings-keybindings-orphan-head {
@@ -148,6 +143,9 @@
   color: var(--text-secondary);
   background: var(--bg-card);
   border-bottom: 1px solid var(--separator);
+  /* #11 磨砂：节头吸顶同理（宿主玻璃组 token，同表头） */
+  -webkit-backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
+  backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
 }
 .settings-keybindings-section-count {
   font: 500 var(--font-size-xs) var(--font-mono, "Cascadia Code", "Fira Code", Consolas, monospace);

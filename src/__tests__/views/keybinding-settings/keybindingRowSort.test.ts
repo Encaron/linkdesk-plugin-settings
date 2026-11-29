@@ -52,3 +52,22 @@ describe("E5.8#184 compareKeybindingRows", () => {
     expect(compareKeybindingRows({ title: "Demo", key: "—" }, { title: "Demo", key: "—" })).toBe(0);
   });
 });
+
+describe("2026-11-30 默认排序三档（用户拍板 A 案）", () => {
+  it("用户改绑浮顶 → 有默认键 → 未绑定；同档字母序", () => {
+    const rows: KeybindingSortRow[] = [
+      { title: "Zeta", keys: [{ key: "ctrl+z", source: "plugin" }] },
+      { title: "Alpha", keys: [] },
+      { title: "Beta", keys: [{ key: "ctrl+o", source: "user" }] },
+      { title: "Gamma", keys: [{ key: "ctrl+g", source: "builtin" }] },
+    ];
+    rows.sort(compareKeybindingRows);
+    expect(rows.map((r) => r.title)).toEqual(["Beta", "Gamma", "Zeta", "Alpha"]);
+  });
+
+  it("多绑定里任一条是 user 即升到第一档", () => {
+    const mixed = { title: "Demo", keys: [{ key: "ctrl+d", source: "plugin" }, { key: "ctrl+shift+d", source: "user" }] };
+    const plain = { title: "Alpha", keys: [{ key: "ctrl+a", source: "plugin" }] };
+    expect(compareKeybindingRows(mixed, plain)).toBeLessThan(0);
+  });
+});

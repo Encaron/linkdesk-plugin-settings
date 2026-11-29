@@ -46,7 +46,7 @@ function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: K
     confOnly, setConfOnly,
     recording, setRecording,
     recordedChord, clearRecordedChord, captureRecordedChord,
-    sortCol, sortDir, toggleSort, clearSort,
+    sortCol, sortDir, toggleSort, setSortColumn, clearSort,
     sections, bindings,
   } = useKeybindingRows(initialQuery, pluginIdentity);
   const editor = useKeybindingEditor(bindings);
@@ -208,6 +208,13 @@ function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: K
         >
           {t("冲突")} <span className="settings-keybindings-chip-count">{kg.conflict.size}</span>
         </button>
+        {/* #10 用户禁忌：⛔ 新控件不得往底部推（会把整表下压一格）——「恢复默认排序」放工具行，
+            且只在非默认排序时出现（默认排序下它不存在，零占位） */}
+        {sortCol && (
+          <button type="button" className="settings-keybindings-chip" onClick={clearSort}>
+            {t("恢复默认排序")}
+          </button>
+        )}
         <div className="settings-keybindings-spacer" />
         <SelectBox
           value={sortCol ?? "default"}
@@ -219,8 +226,9 @@ function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: K
             { value: "when", label: t("排序：when 条件") },
           ]}
           onChange={(v) => {
+            // 与表头同一状态源：下拉＝选列（保持当前方向）；表头＝选列＋同列翻向（#10 统一语义）
             if (v === "default") clearSort();
-            else toggleSort(v as SortCol);
+            else setSortColumn(v as SortCol);
           }}
           aria-label={t("排序")}
         />
@@ -233,7 +241,7 @@ function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: K
             key: it.owner,
             label: it.label,
             iconManifest: it.iconManifest,
-            iconPluginId: it.owner === "builtin" ? undefined : it.owner,
+            iconPluginId: it.owner === "builtin" ? "app" : it.owner,
             count: it.count,
             active: owner === it.owner,
           }))}
@@ -253,9 +261,6 @@ function KeybindingSettingsView({ initialQuery, sharedIcons, pluginIdentity }: K
               </span>
             ))}
             <span role="columnheader" aria-label={t("更多操作")} />
-            {sortCol && (
-              <button type="button" className="settings-keybindings-clearsort" onClick={clearSort}>{t("恢复默认排序")}</button>
-            )}
           </div>
 
           {sections ? (

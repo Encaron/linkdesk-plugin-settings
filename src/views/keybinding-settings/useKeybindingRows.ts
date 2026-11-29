@@ -126,6 +126,9 @@ export function useKeybindingRows(
   const mergedArt = useMemo(
     () => {
       const base: Record<string, { icon?: unknown; iconSource?: unknown }> = { ...identityArt };
+      // #9 用户拍板：**内置命令身份图标 = 软件 logo，壳声明单源**——壳在 hostGroupIcons 注册共享图标
+      // `app.brand`（指向 public/assets/logo.svg 唯一真源），本页按名引用，⛔ 不复制图片资产。
+      base["builtin"] = { icon: "app.brand", iconSource: "shared" };
       for (const [pid, v] of Object.entries(pluginIdentity ?? {})) {
         if (v.iconManifest !== undefined) base[pid] = v.iconManifest as { icon?: unknown; iconSource?: unknown };
       }
@@ -182,7 +185,7 @@ export function useKeybindingRows(
       };
       list = list.slice().sort((a, b) => cmp(a, b) * sortDir);
     } else {
-      // 默认排序保留现状规则：有绑定浮顶 + 标题 zh 序（#59-C 对齐 VS Code compareKeybindingData）
+      // 默认排序（#10 用户拍板 A 案）：用户改绑浮顶 → 有默认键 → 未绑定；同档标题 zh 序
       list = list.slice().sort(compareKeybindingRows);
     }
     return list;
@@ -201,14 +204,17 @@ export function useKeybindingRows(
   }, [visible, owner, sortCol]);
 
   const toggleSort = useCallback((col: SortCol) => {
-    setSortCol((prev) => {
-      if (prev === col) {
-        setSortDir((d) => (d === 1 ? -1 : 1));
-        return prev;
-      }
-      setSortDir(1);
-      return col;
-    });
+    // 🔴 一次 setState 拍平（硬约束 6：setState 更新器内不写副作用——B25 教训；旧实现把 setSortDir
+    //    写在 setSortCol 的 updater 里，StrictMode 双跑 ⇒ 方向翻两次＝不翻 ⇒「点了不能倒序」）。
+    setSortDir(sortCol === col ? (sortDir === 1 ? -1 : 1) : 1);
+    setSortCol(col);
+  }, [sortCol, sortDir]);
+
+  /** 排序下拉直接设列（与表头点击同一状态源；同列重复选＝只置正序？不——下拉选同一个选项应保持当前方向，
+   *  方向切换只归表头点击；这样两个入口语义清晰：下拉=选列，表头=选列＋同列翻向） */
+  const setSortColumn = useCallback((col: SortCol | null) => {
+    setSortCol(col);
+    if (col === null) setSortDir(1);
   }, []);
 
   const clearSort = useCallback(() => {
@@ -249,7 +255,7 @@ export function useKeybindingRows(
     confOnly, setConfOnly,
     recording, setRecording,
     recordedChord, clearRecordedChord, captureRecordedChord,
-    sortCol, sortDir, toggleSort, clearSort,
+    sortCol, sortDir, toggleSort, setSortColumn, clearSort,
     sections,
   };
 }
