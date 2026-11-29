@@ -30,12 +30,10 @@ import {
 export type { RowModel } from "./keybindingRowModel";
 import type { KeybindingBinding } from "./types";
 
-/** pluginManager.list() 子集中导航消费的字段（PluginListSubset 镜像） */
+/** pluginManager.list() 子集中导航消费的字段——🔴 显示字段嵌在 manifest 子对象里（宿主边界已解析） */
 interface ManifestSubset {
   pluginId?: string;
-  name?: string;
-  icon?: unknown;
-  iconSource?: unknown;
+  manifest?: { name?: string; icon?: unknown; iconSource?: unknown };
 }
 
 /** 身份条目（含 PluginIcon 喂入——T1-R1 组件同源） */
@@ -93,8 +91,8 @@ export function useKeybindingRows(initialQuery?: string) {
       const pid = m.pluginId;
       if (!pid) continue;
       installedSet.add(pid);
-      if (!(pid in names)) names[pid] = m.name ?? pid;
-      art[pid] = { icon: m.icon, iconSource: m.iconSource };
+      if (!(pid in names)) names[pid] = m.manifest?.name ?? pid;
+      art[pid] = { icon: m.manifest?.icon, iconSource: m.manifest?.iconSource };
     }
     setOwnerNames(names);
     setInstalled(installedSet);

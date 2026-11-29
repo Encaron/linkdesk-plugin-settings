@@ -231,6 +231,7 @@ function renderPrimary(
       // 无 enum／无 renderHint 的裸 string：单个原生输入框 ＋ **宿主 CSS 类** `ldk-input`。
       // 按 06 §一 判据 T-B **不算尾巴**（外观由宿主供给，第三方照同样写法即可，⛔ 不为此另造一件）。
       return (
+        // eslint-disable-next-line linkdesk/no-raw-form-control -- 本仓设置表单的自有控件渲染器（T-B 判据：宿主 ldk-input 供给外观，⛔ 不为此另造 InlineInput 第二用法）
         <input
           className="ldk-input"
           type="text"

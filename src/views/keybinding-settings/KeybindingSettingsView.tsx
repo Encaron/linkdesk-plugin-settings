@@ -16,7 +16,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ContextMenu, InlineInput, PluginIcon, SelectBox, type SharedIconDefault } from "@linkdesk/ui";
+import { ContextMenu, InlineInput, SelectBox, type SharedIconDefault } from "@linkdesk/ui";
+import { SettingsNavList } from "../shared/SettingsNavList";
 import InlineChordEditor from "./InlineChordEditor";
 import { useKeybindingEditor } from "./useKeybindingEditor";
 import { useKeybindingGearMenu } from "./useKeybindingGearMenu";
@@ -226,30 +227,21 @@ function KeybindingSettingsView({ initialQuery, sharedIcons }: KeybindingSetting
       </div>
 
       <div className="settings-keybindings-body">
-        <nav className="settings-keybindings-nav" aria-label={t("命令分组")}>
-          {identities.map((it) => (
-            <button
-              key={it.owner}
-              type="button"
-              className={`settings-keybindings-nav-item ${owner === it.owner ? "active" : ""}`}
-              aria-current={owner === it.owner ? "true" : undefined}
-              onClick={() => setOwner(it.owner)}
-            >
-              <span className="settings-keybindings-nav-label">
-                {it.iconManifest && (
-                  <PluginIcon
-                    pluginId={it.owner}
-                    manifest={it.iconManifest}
-                    sharedIcons={sharedIcons}
-                    className="settings-keybindings-nav-icon"
-                  />
-                )}
-                {it.label}
-              </span>
-              <span className="settings-keybindings-nav-count">{it.count}</span>
-            </button>
-          ))}
-        </nav>
+        {/* 归一化（#5-①）：一级侧栏＝普通设置同源渲染件 SettingsNavList——items 契约见 shared/SettingsNavList.tsx */}
+        <SettingsNavList
+          items={identities.map((it) => ({
+            key: it.owner,
+            label: it.label,
+            iconManifest: it.iconManifest,
+            iconPluginId: it.owner === "builtin" ? undefined : it.owner,
+            count: it.count,
+            active: owner === it.owner,
+          }))}
+          activeKey={owner}
+          onSelect={setOwner}
+          sharedIcons={sharedIcons}
+          ariaLabel={t("命令分组")}
+        />
 
         <div className="settings-keybindings-table" role="table" aria-label={t("键盘快捷键")} aria-rowcount={rows.length}>
           <div className="settings-keybindings-header" role="row">

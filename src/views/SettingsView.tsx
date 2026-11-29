@@ -20,7 +20,8 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { InlineInput, SectionSubtitle, ManagerView, PluginIcon, isSettingsHiddenHint, type SharedIconDefault } from "@linkdesk/ui"; // M4 AI#38.12：分节副标题件（P-3）；PluginIcon = 导航行图标位（05 settings-侧栏入口图标）；SharedIconDefault = 共享图标快照值形状（04 本体组图标）
+import { InlineInput, SectionSubtitle, ManagerView, PluginIcon, isSettingsHiddenHint, type SharedIconDefault } from "@linkdesk/ui"; // M4 AI#38.12：分节副标题件（P-3）；PluginIcon = 导航行图标位（05 settings-侧栏入口图标，渲染件已抽 shared/SettingsNavList）；SharedIconDefault = 共享图标快照值形状（04 本体组图标）
+import { SettingsNavList } from "./shared/SettingsNavList";
 import KeybindingSettingsView from "./keybinding-settings/KeybindingSettingsView";
 import useSettingsEvents from "./SettingsView/useSettingsEvents";
 import { useUserOverridesIpc } from "./hooks/useUserOverridesIpc";
@@ -253,55 +254,33 @@ function SettingsView({ isActive: _isActive, tabId }: SettingsViewProps) {
             {/* 🔴 本组「加载中…」的省略号必须是 U+2026（单字符 …）——三点写法只存在于
                 marketplace 的字典里，靠它活着等于「卸载 marketplace 后本句在英文模式露中文」
                 （E6#92d B-i18n-2）。改任何一句加载文案前先确认字符是 U+2026。 */}
-            <nav className="settings-nav">
-              {!dataLoaded && groupsRaw.length === 0 ? (
-                <div className="settings-nav-empty">{t("加载中…")}</div>
-              ) : (
-                <>
-                  {filteredGroups.map((g) => (
-                    <button
-                      key={g.role ?? g.pluginId}
-                      className={`settings-nav-item ${
-                        activeGroup && (g.role ? g.role === activeGroup.role : g.pluginId === activeGroup.pluginId)
-                          ? "active"
-                          : ""
-                      }`}
-                      onClick={() => setSelectedGroup(g.role ?? g.pluginId)}
-                    >
-                      <span className="settings-nav-label">
-                        {(() => {
-                          // 04 内置配置组图标（2026-11-18）：插件组 = 装配期 manifest 裁决；
-                          // 本体组 = 声明 icon ＋ 共享图标快照渲染期裁决（快照缺省/名字缺省 → undefined
-                          // ⇒ 纯文字不空位，宁缺毋滥口径不变）
-                          const art = g.iconManifest ?? resolveGroupIconManifest(undefined, g.icon, sharedIcons);
-                          return art ? (
-                            <PluginIcon
-                              pluginId={g.pluginId}
-                              manifest={art}
-                              sharedIcons={sharedIcons}
-                              className="settings-nav-icon"
-                            />
-                          ) : null;
-                        })()}
-                        {g.title}
-                      </span>
-                      <span className="settings-nav-count">
-                        {g.role
-                          ? g.candidates?.length ?? 0
-                          : managerPluginId && g.pluginId === managerPluginId
-                            ? // 管理器组**不数配置键**（整组只有一个键）：数「还有多少类要你看」
-                              // = 竞争类型数 ＋ 卡片数（08 图 renderNav 口径），随搜索即时变
-                              fileAssociations.model.navCount
-                            : g.keys.length}
-                      </span>
-                    </button>
-                  ))}
-                  {filteredGroups.length === 0 && (
-                    <div className="settings-nav-empty">{t("无匹配设置")}</div>
-                  )}
-                </>
-              )}
-            </nav>
+            {/* 左侧分组树——2026-11-30 归一化抽取：渲染件 = shared/SettingsNavList（快捷键页同源消费）；
+                计数口径留在本视图（管理器组不数配置键等本视图上下文）。 */}
+            {/* 🔴 本组「加载中…」的省略号必须是 U+2026（单字符 …）——三点写法只存在于
+                marketplace 的字典里，靠它活着等于「卸载 marketplace 后本句在英文模式露中文」
+                （E6#92d B-i18n-2）。改任何一句加载文案前先确认字符是 U+2026。 */}
+            <SettingsNavList
+              items={filteredGroups.map((g) => ({
+                key: g.role ?? g.pluginId,
+                label: g.title,
+                iconManifest: g.iconManifest ?? resolveGroupIconManifest(undefined, g.icon, sharedIcons),
+                iconPluginId: g.pluginId,
+                count: g.role
+                  ? g.candidates?.length ?? 0
+                  : managerPluginId && g.pluginId === managerPluginId
+                    ? // 管理器组**不数配置键**（整组只有一个键）：数「还有多少类要你看」
+                      // = 竞争类型数 ＋ 卡片数（08 图 renderNav 口径），随搜索即时变
+                      fileAssociations.model.navCount
+                    : g.keys.length,
+                active: !!(activeGroup && (g.role ? g.role === activeGroup.role : g.pluginId === activeGroup.pluginId)),
+              }))}
+              activeKey={activeGroup ? (activeGroup.role ?? activeGroup.pluginId) : null}
+              onSelect={setSelectedGroup}
+              sharedIcons={sharedIcons}
+              loading={!dataLoaded && groupsRaw.length === 0}
+              loadingText={t("加载中…")}
+              emptyText={t("无匹配设置")}
+            />
 
             {/* 右侧设置表单 */}
             <div className="settings-form" key={activeGroup?.pluginId}>

@@ -24,8 +24,9 @@ export interface CommandDTO {
   pluginId?: string;
 }
 
-/** 壳快捷键注册表的一条绑定（IPC 面收窄后的形状） */
+/** 壳快捷键注册表的一条绑定（IPC 面收窄后的形状；command 由原始绑定携带——孤儿归并消费） */
 export interface BindingView {
+  command?: string;
   key: string;
   source: string;
   when?: string;
